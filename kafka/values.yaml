@@ -1,0 +1,39 @@
+namespace: kafka
+
+broker:
+  image: 
+    repository: confluentinc/cp-kafka
+    tag: 7.6.0
+    pullPolicy: IfNotPresent
+  env: 
+    KAFKA_BROKER_ID: 1
+    KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+    KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker:29092,PLAINTEXT_INTERNAL://broker:9092
+  ports:
+    - 9092
+    - 29092
+    - 9101
+
+zookeeper:
+  image: 
+    repository: confluentinc/cp-zookeeper
+    tag: 7.6.0
+    pullPolicy: IfNotPresent
+  service:
+    name: "zookeeper"
+    type: ClusterIP
+    port: 2181    
+  env:
+    ZOOKEEPER_CLIENT_PORT: 2181
+    ZOOKEEPER_TICK_TIME: 2000
+
+
+kafkaUI:
+  deploy: True
+  image: provectuslabs/kafka-ui:latest
+  port: 8080
+  env:
+    KAFKA_CLUSTERS_0_NAME: local
+    KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:29092
+    DYNAMIC_CONFIG_ENABLED: "true"

@@ -1,0 +1,19 @@
+apiVersion: v1
+entries:
+  grafana:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2025-12-04T11:13:09.4547532-05:00"
+    description: A Helm chart for deploying Grafana Alloy to capture logs of pods
+      and containers across namespaces
+    digest: f3a1e4236395b94798d683624e2a276b6f5bf21a4b12443dde17b6b8ff7c0502
+    icon: https://grafana.com/media/docs/alloy/alloy_icon.png
+    maintainers:
+    - email: rich.j.bustamante@gmail.com
+      name: Richard Bustamante
+    name: grafana
+    type: application
+    urls:
+    - grafana-0.1.0.tgz
+    version: 0.1.0
+generated: "2025-12-04T11:13:09.4486635-05:00"

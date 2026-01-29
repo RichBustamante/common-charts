@@ -1,0 +1,18 @@
+apiVersion: v1
+entries:
+  splunk-universal-forwarder:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2025-12-04T09:39:37.319232-05:00"
+    description: Deploys a Splunk Forwarder and Enterprise chart for local or remote
+      PaaS deployment.
+    digest: 0b79e50f60803166fc31b7028f9938866975b76a0a55dcb84cdf3f89e88c9338
+    maintainers:
+    - email: rich.j.bustamante@gmail.com
+      name: Richard Bustamante
+    name: splunk-universal-forwarder
+    type: application
+    urls:
+    - splunk-universal-forwarder-0.1.0.tgz
+    version: 0.1.0
+generated: "2025-12-04T09:39:37.3175791-05:00"

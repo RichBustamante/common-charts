@@ -1,0 +1,16 @@
+namespace: logging
+
+grafana: 
+  image: grafana/grafana:10.2.0
+  serviceName: grafana
+  containerPort: 3000
+
+loki: 
+  image: grafana/loki:2.9.0
+  serviceName: loki
+  port: 3100
+
+alloy:
+  image: grafana/alloy:latest
+  serviceName: grafana-alloy
+  serviceAccountName: grafana-alloy

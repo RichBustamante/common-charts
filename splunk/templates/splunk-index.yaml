@@ -1,0 +1,17 @@
+{{- if .Values.splunkEnterprise.deploy }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: splunk-index
+  namespace: {{ .Values.namespace }} 
+data:
+  indexes.conf: |
+    [main]
+    homePath = $SPLUNK_DB/main/db
+    coldPath = $SPLUNK_DB/main/colddb
+    thawedPath = $SPLUNK_DB/main/thaweddb 
+
+  inputs.conf: |
+    [default]
+    host = splunk-enterprise
+{{- end }}    

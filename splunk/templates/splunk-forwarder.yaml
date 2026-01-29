@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ .Values.splunkForwarder.name }}
+  namespace: {{ .Values.namespace }}  
+  labels:
+    app: {{ .Values.splunkForwarder.name }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Values.splunkForwarder.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.splunkForwarder.name }}
+    spec:
+      securityContext:
+        runAsUser: 0 
+      initContainers:   
+        - name: copy-outputs
+          image: {{ .Values.initContainer}}
+          securityContext:
+            runAsUser: 0
+            privileged: true                 
+          command: 
+            - sh
+            - -c 
+            - |
+              # Wait until at least one matching symlink exists
+              until ls {{ .Values.splunkForwarder.monitor }} >/dev/null 2>&1; do
+                echo "Symlinks not ready yet... sleeping"
+                sleep 5
+              done            
+              chown -R {{ .Values.splunkForwarder.user }} {{ .Values.splunkForwarder.chownLocation }}
+              chmod -R 755 {{ .Values.splunkForwarder.chownLocation }}
+              mkdir -p /opt/splunkforwarder/etc/system/local
+              cp /mnt/configs/outputs.conf /opt/splunkforwarder/etc/system/local/outputs.conf
+              cp /mnt/configs/inputs.conf /opt/splunkforwarder/etc/system/local/inputs.conf       
+          volumeMounts:
+            - name: logs
+              mountPath: /var/log                 
+            - name: splunk-configs
+              mountPath: /mnt/configs
+            - name: splunk-etc 
+              mountPath: /opt/splunkforwarder/etc
+            - name: dockercontainers
+              mountPath: /var/lib/docker/containers                  
+      containers:
+        - name: {{ .Values.splunkForwarder.name }}
+          image: "{{ .Values.splunkForwarder.image.repository }}:{{ .Values.splunkEnterprise.image.tag }}"
+          imagePullPolicy: {{ .Values.splunkForwarder.image.pullPolicy }}
+          args: ["start-service"]
+          securityContext:
+            runAsUser: 0 
+            allowPrivilegeEscalation: true           
+          env:      
+            - name: SPLUNK_START_ARGS
+              value: --accept-license
+            - name: SPLUNK_HOME
+              value: /opt/splunkforwarder
+            - name: SPLUNK_PASSWORD
+              value: CurrentlyNotUsedButStillRequiredToBeSet              
+          volumeMounts:
+            - name: logs
+              mountPath: /var/log          
+            - name: dockercontainers
+              mountPath: /var/lib/docker/containers        
+            - name: splunk-etc
+              mountPath: /opt/splunkforwarder/etc          
+            - name: splunk-configs  
+              mountPath: /tmp/config         
+      volumes:    
+        - name: logs
+          hostPath: 
+            path: /var/log
+        - name: dockercontainers
+          hostPath:
+            path: /var/lib/docker/containers    
+        - name: splunk-configs
+          configMap:
+            name: splunk-configs         
+        - name: splunk-etc
+          emptyDir: {}          

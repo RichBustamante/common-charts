@@ -1,0 +1,29 @@
+namespace: splunk
+
+initContainer: busybox:1.36
+
+splunkForwarder:
+  name: splunk-forwarder
+  image: 
+    repository: splunk/universalforwarder
+    tag: 8.2.12
+    pullPolicy: IfNotPresent
+  monitor: /var/log/pods/*/*/*.log
+  chownLocation: /var/log/pods
+  user: splunk:splunk
+  index: main
+  sourceType: Deployments
+
+splunkEnterprise: 
+  name: splunk-enterprise
+  deploy: True
+  image: 
+    repository: splunk/splunk
+    tag: 8.2.12
+    pullPolicy: IfNotPresent
+  env: 
+    SPLUNK_START_ARGS: --accept-license
+    SPLUNK_PASSWORD: CurrentlyNotUsedButStillRequiredToBeSet
+    SPLUNK_ENABLE_LISTEN: 9997 
+  service:
+    type: ClusterIP

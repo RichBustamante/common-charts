@@ -1,0 +1,17 @@
+apiVersion: v1
+entries:
+  kafka:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2025-12-04T09:38:27.5616003-05:00"
+    description: A simple Apache Kafka Helm Chart
+    digest: 785057faf92059e7623a5c037f0da5f6b3f4df8d5916a8d4284be16ebc30a344
+    maintainers:
+    - email: rich.j.bustamante@gmail.com
+      name: Richard Bustamante
+    name: kafka
+    type: application
+    urls:
+    - kafka-0.1.0.tgz
+    version: 0.1.0
+generated: "2025-12-04T09:38:27.5582817-05:00"

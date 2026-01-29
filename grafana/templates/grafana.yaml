@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.grafana.serviceName }}
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Values.grafana.serviceName }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.grafana.serviceName }}
+    spec:
+      containers:
+        - name: {{ .Values.grafana.serviceName }}
+          image: {{ .Values.grafana.image }}
+          ports:
+            - containerPort: {{ .Values.grafana.containerPort }}
+          envFrom:
+            - secretRef:
+                name: grafana-admin-secret
+          volumeMounts:
+            - name: config
+              mountPath: /etc/grafana/provisioning/datasources
+      volumes:
+        - name: config
+          configMap:
+            name: grafana-datasources

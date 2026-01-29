@@ -1,0 +1,80 @@
+{{- if .Values.splunkEnterprise.deploy }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.splunkEnterprise.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Values.splunkEnterprise.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.splunkEnterprise.name }}
+    spec:
+      securityContext:
+        runAsUser: 0     
+      initContainers:
+        - name: copy-outputs
+          image: {{ .Values.initContainer}}
+          command: 
+            - sh
+            - -c 
+            - |
+              mkdir -p /opt/splunkforwarder/etc/system/local
+              cp /mnt/configs/indexes.conf /opt/splunkforwarder/etc/system/local/indexes.conf
+          volumeMounts:
+            - name: splunk-index
+              mountPath: /mnt/configs
+            - name: splunk-etc 
+              mountPath: /opt/splunkforwarder/etc  
+      containers:
+        - name: {{ .Values.splunkEnterprise.name }}
+          image: "{{ .Values.splunkEnterprise.image.repository }}:{{ .Values.splunkEnterprise.image.tag }}"
+          imagePullPolicy: {{ .Values.splunkEnterprise.image.pullPolicy }}
+          securityContext:
+            runAsUser: 0 
+            allowPrivilegeEscalation: true             
+          env:
+            {{- range $key, $val := .Values.splunkEnterprise.env }}
+            - name: {{ $key }}
+              value: {{ $val | quote }}
+            {{- end }}       
+          ports:
+            - containerPort: 8000
+            - containerPort: 9997
+            - containerPort: 8089
+          volumeMounts:            
+            - name: splunk-etc
+              mountPath: /opt/splunkforwarder/etc                        
+      volumes:
+        - name: splunk-index
+          configMap:
+            name: splunk-index      
+        - name: splunk-etc
+          emptyDir: {}                  
+                   
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.splunkEnterprise.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    app: {{ .Values.splunkEnterprise.name }}
+  type: {{ .Values.splunkEnterprise.service.type }}
+  ports:
+    - name: web
+      port: 8000
+      targetPort: 8000
+    - name: management
+      port: 8089
+      targetPort: 8089    
+      protocol: TCP
+    - name: forwarder
+      port: 9997
+      targetPort: 9997
+      protocol: TCP
+{{- end }}      
